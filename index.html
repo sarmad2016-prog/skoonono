@@ -9,8 +9,8 @@
 <body>
 <header class="top"><a class="brand" href="#" id="homeBrand"><span class="mark">س</span><span><b>سكونونو</b><small>SKOONONO</small></span></a><button id="lang" class="lang" type="button">EN</button></header>
 <main>
-<section class="welcome"><div class="eyebrow" data-i18n="eyebrow">ماسح مستنداتك الذكي</div><h1 data-i18n="headline">كل أوراقك…<br>بترتيب أسهل.</h1><p data-i18n="intro">حوّل مستنداتك إلى ملفات رقمية واضحة، مباشرة من جهازك.</p><button id="scan" class="primary" type="button"><span aria-hidden="true">⌗</span><span data-i18n="startScan">ابدأ المسح</span></button></section>
-<section class="tools"><div class="searchbar"><span>⌕</span><input id="docSearch" type="search" placeholder="ابحث في مستنداتك"><button id="searchGo" type="button">بحث</button></div><div class="sectionhead"><h2>إجراءات سريعة</h2><button class="textButton" data-target="tools" type="button">عرض الكل</button></div><div class="grid">
+<section id="homeHero" class="welcome"><div class="eyebrow" data-i18n="eyebrow">ماسح مستنداتك الذكي</div><h1 data-i18n="headline">كل أوراقك…<br>بترتيب أسهل.</h1><p data-i18n="intro">حوّل مستنداتك إلى ملفات رقمية واضحة، مباشرة من جهازك.</p><button id="scan" class="primary" type="button"><span aria-hidden="true">⌗</span><span data-i18n="startScan">ابدأ المسح</span></button></section>
+<section id="homeTools" class="tools"><div class="searchbar"><span>⌕</span><input id="docSearch" type="search" placeholder="ابحث في مستنداتك"><button id="searchGo" type="button">بحث</button></div><div class="sectionhead"><h2>إجراءات سريعة</h2><button class="textButton" data-target="tools" type="button">عرض الكل</button></div><div class="grid">
 <button class="tool" id="import" type="button"><span class="toolicon gold">↥</span><b data-i18n="import">استيراد صور</b><small data-i18n="importSub">من جهازك</small></button>
 <button class="tool" id="pdf" type="button"><span class="toolicon green">▤</span><b data-i18n="pdf">ملف PDF</b><small data-i18n="pdfSub">طباعة أو حفظ PDF</small></button>
 <button class="tool" id="ocr" type="button"><span class="toolicon blue">文</span><b>OCR</b><small data-i18n="ocrSub">استخراج النص</small></button>
@@ -25,7 +25,7 @@
 </div><p class="note">هذه الأدوات المتاحة حالياً. الأدوات المتقدمة ستضاف بعد تنفيذها واختبارها.</p></section>
 <section id="settingsPanel" class="settingsPanel hidden"><h2>الإعدادات</h2><p>مستنداتك محفوظة محلياً على هذا الجهاز.</p><button id="settingsLang" class="secondary" type="button">تغيير اللغة / Language</button><button id="clearAll" class="remove" type="button">حذف كل المستندات</button></section>
 <section id="cameraPanel" class="camera hidden"><video id="video" autoplay playsinline aria-label="Camera preview"></video><div class="cameraActions"><button id="capture" class="primary" type="button" data-i18n="capture">التقاط</button><button id="closeCamera" class="secondary" type="button" data-i18n="close">إغلاق</button></div></section>
-<input id="picker" type="file" accept="image/*" multiple hidden><canvas id="canvas" hidden>
+<input id="picker" type="file" accept="image/*" multiple hidden><canvas id="canvas" hidden></canvas>
 </main>
 <nav class="bottomNav"><button class="navItem active" data-target="home" type="button"><span>⌂</span><small>الرئيسية</small></button><button class="navItem" data-target="library" type="button"><span>▤</span><small>المكتبة</small></button><button class="navItem" data-target="tools" type="button"><span>▦</span><small>الأدوات</small></button><button class="navItem" data-target="settings" type="button"><span>⚙</span><small>الإعدادات</small></button></nav>
 <footer>© Sarmad · Skoonono</footer><div id="toast" role="status" aria-live="polite"></div><script src="./app.js"></script>
