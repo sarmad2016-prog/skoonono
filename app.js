@@ -134,7 +134,7 @@ function loadOpenCV() {
     script.onload = () => {
       if (window.cv && window.cv.Mat) return resolve(window.cv);
       window.cv.onRuntimeInitialized = () => resolve(window.cv);
-      setTimeout(() => { if (window.cv && window.cv.Mat) resolve(window.cv); }, 15000);
+      setTimeout(() => { if (window.cv && window.cv.Mat) resolve(window.cv); else reject(new Error("OpenCV initialization timeout")); }, 20000);
     };
     script.onerror = reject;
     document.head.append(script);
@@ -172,7 +172,7 @@ async function autoDetectEdges() {
     }
     if (!best) throw new Error("no quadrilateral");
     const pts = [];
-    for (let i=0; i<4; i++) pts.push({x:best.intAt(i,0),y:best.intAt(i,1)});
+    for (let i=0; i<4; i++) pts.push({x:best.data32S[i*2],y:best.data32S[i*2+1]});
     best.delete();
     const sum = p => p.x+p.y, diff = p => p.y-p.x;
     const tl = pts.reduce((a,b)=>sum(a)<sum(b)?a:b), br = pts.reduce((a,b)=>sum(a)>sum(b)?a:b);
