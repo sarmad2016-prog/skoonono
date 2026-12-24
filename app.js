@@ -277,11 +277,11 @@ function orderQuad(points) {
   return [points.reduce((a,b)=>sum(a)<sum(b)?a:b),points.reduce((a,b)=>diff(a)<diff(b)?a:b),points.reduce((a,b)=>sum(a)>sum(b)?a:b),points.reduce((a,b)=>diff(a)>diff(b)?a:b)];
 }
 function findDocumentQuad(cv,imageMat) {
-  let gray,blur,edges,contours,hierarchy,best=null,bestArea=0;
+  let gray,blur,edges,kernel,contours,hierarchy,best=null,bestArea=0;
   try {
     gray=new cv.Mat();blur=new cv.Mat();edges=new cv.Mat();contours=new cv.MatVector();hierarchy=new cv.Mat();
     cv.cvtColor(imageMat,gray,cv.COLOR_RGBA2GRAY);cv.GaussianBlur(gray,blur,new cv.Size(5,5),0);cv.Canny(blur,edges,45,135);
-    cv.dilate(edges,edges,cv.Mat.ones(3,3,cv.CV_8U));cv.findContours(edges,contours,hierarchy,cv.RETR_LIST,cv.CHAIN_APPROX_SIMPLE);
+    kernel=cv.Mat.ones(3,3,cv.CV_8U);cv.dilate(edges,edges,kernel);cv.findContours(edges,contours,hierarchy,cv.RETR_LIST,cv.CHAIN_APPROX_SIMPLE);
     for(let i=0;i<contours.size();i++){
       const contour=contours.get(i),perimeter=cv.arcLength(contour,true),poly=new cv.Mat();cv.approxPolyDP(contour,poly,.018*perimeter,true);
       const area=Math.abs(cv.contourArea(contour));
@@ -291,7 +291,7 @@ function findDocumentQuad(cv,imageMat) {
     if(!best)return null;
     const pts=[];for(let i=0;i<4;i++)pts.push({x:best.data32S[i*2],y:best.data32S[i*2+1]});
     return orderQuad(pts);
-  }finally{[gray,blur,edges,contours,hierarchy,best].forEach(m=>{if(m)m.delete();});}
+  }finally{[gray,blur,edges,kernel,contours,hierarchy,best].forEach(m=>{if(m)m.delete();});}
 }
 function setCameraStatus(message,ready=false){$("scanStatusText").textContent=message;$("scanDot").classList.toggle("ready",ready);}
 async function startLiveDetection(){
@@ -306,7 +306,7 @@ async function startLiveDetection(){
         ctx.drawImage(video,0,0,work.width,work.height);const mat=cv.imread(work);
         try{
           detectedPageQuad=findDocumentQuad(cv,mat);
-          if(detectedPageQuad){$("edgePolygon").setAttribute("points",detectedPageQuad.map(p=>(p.x/work.width*1000)+","+(p.y/work.height*1000)).join(" "));setCameraStatus("تم تحديد حدود الورقة — ثبّت الجهاز",true);$("edgeHint").textContent="الورقة واضحة — جاهز للمسح";}
+          if(detectedPageQuad){$("edgePolygon").setAttribute("points",detectedPageQuad.map(p=>(p.x*video.videoWidth/work.width)+","+(p.y*video.videoHeight/work.height)).join(" "));setCameraStatus("تم تحديد حدود الورقة — ثبّت الجهاز",true);$("edgeHint").textContent="الورقة واضحة — جاهز للمسح";}
           else{$("edgePolygon").setAttribute("points","");setCameraStatus("قرّب الورقة وحسّن الإضاءة",false);$("edgeHint").textContent="ابحث عن حواف الورقة";}
         }finally{mat.delete();}
       }catch(e){console.warn("Live edge detection:",e);}busy=false;
@@ -319,7 +319,7 @@ $("scan").addEventListener("click",async()=>{
     if(!navigator.mediaDevices?.getUserMedia){$("picker").setAttribute("capture","environment");$("picker").click();toast(tr("cameraError"));return;}
     stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}}});
     sessionPages=[];detectedPageQuad=null;$("cameraPageCount").textContent=lang==="ar"?"0 صفحات":"0 pages";
-    const video=$("video");video.srcObject=stream;$("cameraPanel").classList.remove("hidden");document.body.classList.add("scanning");await video.play();startLiveDetection();
+    const video=$("video");video.srcObject=stream;$("cameraPanel").classList.remove("hidden");document.body.classList.add("scanning");await video.play();$("edgeOverlay").setAttribute("viewBox","0 0 "+video.videoWidth+" "+video.videoHeight);startLiveDetection();
   }catch(error){console.error("Skoonono camera error:",error);toast(tr("cameraError"));if(error&&(error.name==="NotFoundError"||error.name==="OverconstrainedError")){$("picker").setAttribute("capture","environment");$("picker").click();}}
   finally{scanButton.disabled=false;}
 });
