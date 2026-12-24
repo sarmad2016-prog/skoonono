@@ -8,7 +8,7 @@ const dict = {
 };
 
 let lang = localStorage.getItem("skoonono-lang") || "ar";
-let stream = null;
+let stream = null;\nlet sessionPages = [];
 let docs = loadDocs();
 const $ = id => document.getElementById(id);
 const tr = key => dict[lang][key] || key;
@@ -228,7 +228,7 @@ function fileToDataUrl(file) { return new Promise((resolve, reject) => { const r
 async function addFiles(files) {
   for (const file of files) {
     if (!file.type.startsWith("image/")) continue;
-    docs.unshift({ name: file.name || `Skoonono-${Date.now()}.jpg`, dataUrl: await fileToDataUrl(file), createdAt: Date.now() });
+    const dataUrl = await fileToDataUrl(file);\n    docs.unshift({ name: file.name || `Skoonono-${Date.now()}.jpg`, dataUrl, pages:[dataUrl], createdAt: Date.now() });
   }
   if (saveDocs()) { renderDocs(); if (files.length) toast(tr("saved")); }
 }
@@ -236,7 +236,7 @@ async function createPdf() {
   if (!docs.length) return toast(tr("noFiles"));
   const win = window.open("", "_blank");
   if (!win) return toast("Please allow pop-ups");
-  win.document.write(`<title>Skoonono PDF</title><style>body{margin:0;background:#eee}img{display:block;width:100%;max-height:98vh;object-fit:contain;page-break-after:always}@media print{body{background:#fff}img{page-break-after:always}}</style>${docs.map(d => `<img src="${d.dataUrl}" alt="${d.name}">`).join("")}`);
+  win.document.write(`<title>Skoonono PDF</title><style>body{margin:0;background:#eee}img{display:block;width:100%;max-height:98vh;object-fit:contain;page-break-after:always}@media print{body{background:#fff}img{page-break-after:always}}</style>${docs.flatMap(d => (d.pages || [d.dataUrl]).map((page,i) => `<img src="${page}" alt="${d.name} - ${i+1}">`)).join("")}`);
   win.document.close(); win.focus(); setTimeout(() => win.print(), 400);
 }
 async function runOcr() {
