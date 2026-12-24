@@ -260,7 +260,36 @@ $("picker").onchange = event => { addFiles([...event.target.files]); event.targe
 $("files").onclick = () => $("items").scrollIntoView({ behavior: "smooth" });
 $("pdf").onclick = createPdf;
 $("ocr").onclick = runOcr;
-$("scan").onclick = async () => { try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false }); $("video").srcObject = stream; $("cameraPanel").classList.remove("hidden"); $("cameraPanel").scrollIntoView({ behavior: "smooth" }); } catch { toast(tr("cameraError")); } };
+$("scan").addEventListener("click", async () => {
+  const scanButton = $("scan");
+  scanButton.disabled = true;
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      $("picker").setAttribute("capture", "environment");
+      $("picker").click();
+      toast(tr("cameraError"));
+      return;
+    }
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: { facingMode: { ideal: "environment" } }
+    });
+    const video = $("video");
+    video.srcObject = stream;
+    $("cameraPanel").classList.remove("hidden");
+    $("cameraPanel").scrollIntoView({ behavior: "smooth", block: "center" });
+    await video.play();
+  } catch (error) {
+    console.error("Skoonono camera error:", error);
+    toast(tr("cameraError"));
+    if (error && (error.name === "NotFoundError" || error.name === "OverconstrainedError")) {
+      $("picker").setAttribute("capture", "environment");
+      $("picker").click();
+    }
+  } finally {
+    scanButton.disabled = false;
+  }
+});
 function stopCamera() { if (stream) stream.getTracks().forEach(track => track.stop()); stream = null; $("cameraPanel").classList.add("hidden"); }
 $("closeCamera").onclick = stopCamera;
 $("capture").onclick = () => { const video = $("video"), canvas = $("canvas"); if (!video.videoWidth) return; canvas.width = video.videoWidth; canvas.height = video.videoHeight; canvas.getContext("2d").drawImage(video, 0, 0); canvas.toBlob(async blob => { const dataUrl = await fileToDataUrl(blob); const name = `Skoonono-${new Date().toISOString().slice(0, 10)}.jpg`; docs.unshift({ name, dataUrl, createdAt: Date.now() }); saveDocs(); renderDocs(); toast(tr("saved")); stopCamera(); }, "image/jpeg", .92); };
