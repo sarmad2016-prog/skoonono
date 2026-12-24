@@ -8,7 +8,8 @@ const dict = {
 };
 
 let lang = localStorage.getItem("skoonono-lang") || "ar";
-let stream = null;\nlet sessionPages = [];
+let stream = null;
+let sessionPages = [];
 let docs = loadDocs();
 const $ = id => document.getElementById(id);
 const tr = key => dict[lang][key] || key;
@@ -34,7 +35,11 @@ function renderLang() {
 function renderDocs() {
   $("count").textContent = docs.length;
   $("empty").classList.toggle("hidden", docs.length > 0);
-  const list = $("items"); list.innerHTML = "";\n  const query = ($("docSearch")?.value || "").trim().toLocaleLowerCase();\n  const sort = $("sortDocs")?.value || "new";\n  const visible = docs.map((doc,index)=>({doc,index})).filter(x=>!query || x.doc.name.toLocaleLowerCase().includes(query));\n  visible.sort((a,b)=>sort==="name"?a.doc.name.localeCompare(b.doc.name):sort==="old"?a.doc.createdAt-b.doc.createdAt:b.doc.createdAt-a.doc.createdAt);
+  const list = $("items"); list.innerHTML = "";
+  const query = ($("docSearch")?.value || "").trim().toLocaleLowerCase();
+  const sort = $("sortDocs")?.value || "new";
+  const visible = docs.map((doc,index)=>({doc,index})).filter(x=>!query || x.doc.name.toLocaleLowerCase().includes(query));
+  visible.sort((a,b)=>sort==="name"?a.doc.name.localeCompare(b.doc.name):sort==="old"?a.doc.createdAt-b.doc.createdAt:b.doc.createdAt-a.doc.createdAt);
   visible.forEach(({doc,index}) => {
     const row = document.createElement("article"); row.className = "fileitem";
     const image = document.createElement("img"); image.className = "thumb"; image.src = doc.dataUrl; image.alt = doc.name;
@@ -228,7 +233,8 @@ function fileToDataUrl(file) { return new Promise((resolve, reject) => { const r
 async function addFiles(files) {
   for (const file of files) {
     if (!file.type.startsWith("image/")) continue;
-    const dataUrl = await fileToDataUrl(file);\n    docs.unshift({ name: file.name || `Skoonono-${Date.now()}.jpg`, dataUrl, pages:[dataUrl], createdAt: Date.now() });
+    const dataUrl = await fileToDataUrl(file);
+    docs.unshift({ name: file.name || `Skoonono-${Date.now()}.jpg`, dataUrl, pages:[dataUrl], createdAt: Date.now() });
   }
   if (saveDocs()) { renderDocs(); if (files.length) toast(tr("saved")); }
 }
@@ -274,6 +280,7 @@ $("scan").addEventListener("click", async () => {
       audio: false,
       video: { facingMode: { ideal: "environment" } }
     });
+    sessionPages = []; $("cameraPageCount").textContent = lang === "ar" ? "0 صفحات" : "0 pages";
     const video = $("video");
     video.srcObject = stream;
     $("cameraPanel").classList.remove("hidden");
@@ -291,8 +298,27 @@ $("scan").addEventListener("click", async () => {
   }
 });
 function stopCamera() { if (stream) stream.getTracks().forEach(track => track.stop()); stream = null; $("cameraPanel").classList.add("hidden"); }
-$("closeCamera").onclick = stopCamera;
-$("capture").onclick = () => { const video = $("video"), canvas = $("canvas"); if (!video.videoWidth) return; canvas.width = video.videoWidth; canvas.height = video.videoHeight; canvas.getContext("2d").drawImage(video, 0, 0); canvas.toBlob(async blob => { const dataUrl = await fileToDataUrl(blob); const name = `Skoonono-${new Date().toISOString().slice(0, 10)}.jpg`; docs.unshift({ name, dataUrl, createdAt: Date.now() }); saveDocs(); renderDocs(); toast(tr("saved")); stopCamera(); }, "image/jpeg", .92); };
+function finishCamera() {
+  if (sessionPages.length) {
+    const name = `Skoonono-${new Date().toISOString().slice(0,10)}.jpg`;
+    docs.unshift({name,dataUrl:sessionPages[0],pages:[...sessionPages],pageCount:sessionPages.length,createdAt:Date.now()});
+    saveDocs(); renderDocs();
+    toast(lang==="ar" ? "تم حفظ المستند متعدد الصفحات" : "Multi-page document saved");
+  }
+  sessionPages=[]; stopCamera();
+}
+$("finishCamera").onclick=finishCamera;
+$("closeCamera").onclick=()=>{if(sessionPages.length && !confirm(lang==="ar"?"تريد إغلاق الكاميرا وإلغاء الصفحات الملتقطة؟":"Close camera and discard captured pages?"))return;sessionPages=[];stopCamera();};
+$("capture").onclick = () => {
+  const video=$("video"), canvas=$("canvas"); if(!video.videoWidth)return;
+  canvas.width=video.videoWidth; canvas.height=video.videoHeight;
+  canvas.getContext("2d").drawImage(video,0,0);
+  canvas.toBlob(async blob=>{
+    const dataUrl=await fileToDataUrl(blob); sessionPages.push(dataUrl);
+    $("cameraPageCount").textContent=lang==="ar" ? sessionPages.length+" صفحات" : sessionPages.length+" pages";
+    toast(lang==="ar" ? "تم التقاط الصفحة، صوّر التالية أو اضغط إنهاء وحفظ" : "Page captured. Scan another or finish and save.");
+  },"image/jpeg",.94);
+};
 if ("serviceWorker" in navigator && location.protocol !== "file:") addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 renderLang();
 
