@@ -10,6 +10,10 @@ const dict = {
 let lang = localStorage.getItem("skoonono-lang") || "ar";
 let stream = null;
 let sessionPages = [];
+let scanMode = "document";
+let cameraDetectionTimer = null;
+let detectedPageQuad = null;
+let cvCameraReady = false;
 let docs = loadDocs();
 const $ = id => document.getElementById(id);
 const tr = key => dict[lang][key] || key;
@@ -267,58 +271,93 @@ $("picker").onchange = event => { addFiles([...event.target.files]); event.targe
 $("files").onclick = () => $("items").scrollIntoView({ behavior: "smooth" });
 $("pdf").onclick = createPdf;
 $("ocr").onclick = runOcr;
-$("scan").addEventListener("click", async () => {
-  const scanButton = $("scan");
-  scanButton.disabled = true;
+
+function orderQuad(points) {
+  const sum=p=>p.x+p.y, diff=p=>p.y-p.x;
+  return [points.reduce((a,b)=>sum(a)<sum(b)?a:b),points.reduce((a,b)=>diff(a)<diff(b)?a:b),points.reduce((a,b)=>sum(a)>sum(b)?a:b),points.reduce((a,b)=>diff(a)>diff(b)?a:b)];
+}
+function findDocumentQuad(cv,imageMat) {
+  let gray,blur,edges,contours,hierarchy,best=null,bestArea=0;
   try {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      $("picker").setAttribute("capture", "environment");
-      $("picker").click();
-      toast(tr("cameraError"));
-      return;
+    gray=new cv.Mat();blur=new cv.Mat();edges=new cv.Mat();contours=new cv.MatVector();hierarchy=new cv.Mat();
+    cv.cvtColor(imageMat,gray,cv.COLOR_RGBA2GRAY);cv.GaussianBlur(gray,blur,new cv.Size(5,5),0);cv.Canny(blur,edges,45,135);
+    cv.dilate(edges,edges,cv.Mat.ones(3,3,cv.CV_8U));cv.findContours(edges,contours,hierarchy,cv.RETR_LIST,cv.CHAIN_APPROX_SIMPLE);
+    for(let i=0;i<contours.size();i++){
+      const contour=contours.get(i),perimeter=cv.arcLength(contour,true),poly=new cv.Mat();cv.approxPolyDP(contour,poly,.018*perimeter,true);
+      const area=Math.abs(cv.contourArea(contour));
+      if(poly.rows===4&&area>imageMat.cols*imageMat.rows*.055&&area>bestArea&&cv.isContourConvex(poly)){if(best)best.delete();best=poly;bestArea=area;}else poly.delete();
+      contour.delete();
     }
-    stream = await navigator.mediaDevices.getUserMedia({
-      audio: false,
-      video: { facingMode: { ideal: "environment" } }
-    });
-    sessionPages = []; $("cameraPageCount").textContent = lang === "ar" ? "0 صفحات" : "0 pages";
-    const video = $("video");
-    video.srcObject = stream;
-    $("cameraPanel").classList.remove("hidden");
-    $("cameraPanel").scrollIntoView({ behavior: "smooth", block: "center" });
-    await video.play();
-  } catch (error) {
-    console.error("Skoonono camera error:", error);
-    toast(tr("cameraError"));
-    if (error && (error.name === "NotFoundError" || error.name === "OverconstrainedError")) {
-      $("picker").setAttribute("capture", "environment");
-      $("picker").click();
-    }
-  } finally {
-    scanButton.disabled = false;
-  }
+    if(!best)return null;
+    const pts=[];for(let i=0;i<4;i++)pts.push({x:best.data32S[i*2],y:best.data32S[i*2+1]});
+    return orderQuad(pts);
+  }finally{[gray,blur,edges,contours,hierarchy,best].forEach(m=>{if(m)m.delete();});}
+}
+function setCameraStatus(message,ready=false){$("scanStatusText").textContent=message;$("scanDot").classList.toggle("ready",ready);}
+async function startLiveDetection(){
+  setCameraStatus("جارٍ تحميل محرك كشف الحواف…");
+  try{
+    const cv=await loadOpenCV();cvCameraReady=true;setCameraStatus("حرّك الورقة داخل الإطار",false);
+    const video=$("video"),work=document.createElement("canvas"),ctx=work.getContext("2d",{willReadFrequently:true});let busy=false;
+    cameraDetectionTimer=setInterval(()=>{
+      if(busy||!stream||video.readyState<2||!video.videoWidth)return;busy=true;
+      try{
+        const scale=Math.min(1,640/video.videoWidth);work.width=Math.round(video.videoWidth*scale);work.height=Math.round(video.videoHeight*scale);
+        ctx.drawImage(video,0,0,work.width,work.height);const mat=cv.imread(work);
+        try{
+          detectedPageQuad=findDocumentQuad(cv,mat);
+          if(detectedPageQuad){$("edgePolygon").setAttribute("points",detectedPageQuad.map(p=>(p.x/work.width*1000)+","+(p.y/work.height*1000)).join(" "));setCameraStatus("تم تحديد حدود الورقة — ثبّت الجهاز",true);$("edgeHint").textContent="الورقة واضحة — جاهز للمسح";}
+          else{$("edgePolygon").setAttribute("points","");setCameraStatus("قرّب الورقة وحسّن الإضاءة",false);$("edgeHint").textContent="ابحث عن حواف الورقة";}
+        }finally{mat.delete();}
+      }catch(e){console.warn("Live edge detection:",e);}busy=false;
+    },360);
+  }catch(error){cvCameraReady=false;setCameraStatus("تعذّر تحميل كشف الحواف — تحقق من الإنترنت",false);$("edgeHint").textContent="المعاينة تعمل، لكن الكشف التلقائي غير متاح";}
+}
+$("scan").addEventListener("click",async()=>{
+  const scanButton=$("scan");scanButton.disabled=true;
+  try{
+    if(!navigator.mediaDevices?.getUserMedia){$("picker").setAttribute("capture","environment");$("picker").click();toast(tr("cameraError"));return;}
+    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}}});
+    sessionPages=[];detectedPageQuad=null;$("cameraPageCount").textContent=lang==="ar"?"0 صفحات":"0 pages";
+    const video=$("video");video.srcObject=stream;$("cameraPanel").classList.remove("hidden");document.body.classList.add("scanning");await video.play();startLiveDetection();
+  }catch(error){console.error("Skoonono camera error:",error);toast(tr("cameraError"));if(error&&(error.name==="NotFoundError"||error.name==="OverconstrainedError")){$("picker").setAttribute("capture","environment");$("picker").click();}}
+  finally{scanButton.disabled=false;}
 });
-function stopCamera() { if (stream) stream.getTracks().forEach(track => track.stop()); stream = null; $("cameraPanel").classList.add("hidden"); }
-function finishCamera() {
-  if (sessionPages.length) {
-    const name = `Skoonono-${new Date().toISOString().slice(0,10)}.jpg`;
-    docs.unshift({name,dataUrl:sessionPages[0],pages:[...sessionPages],pageCount:sessionPages.length,createdAt:Date.now()});
-    saveDocs(); renderDocs();
-    toast(lang==="ar" ? "تم حفظ المستند متعدد الصفحات" : "Multi-page document saved");
-  }
-  sessionPages=[]; stopCamera();
+function stopCamera(){
+  if(cameraDetectionTimer){clearInterval(cameraDetectionTimer);cameraDetectionTimer=null;}
+  if(stream)stream.getTracks().forEach(track=>track.stop());stream=null;detectedPageQuad=null;cvCameraReady=false;
+  $("edgePolygon").setAttribute("points","");$("cameraPanel").classList.add("hidden");document.body.classList.remove("scanning");
+}
+function finishCamera(){
+  if(sessionPages.length){const name="Skoonono-"+new Date().toISOString().slice(0,10)+".jpg";docs.unshift({name,dataUrl:sessionPages[0],pages:[...sessionPages],pageCount:sessionPages.length,createdAt:Date.now()});if(saveDocs()){renderDocs();toast(lang==="ar"?"تم حفظ المستند متعدد الصفحات":"Multi-page document saved");}}
+  sessionPages=[];stopCamera();
 }
 $("finishCamera").onclick=finishCamera;
-$("closeCamera").onclick=()=>{if(sessionPages.length && !confirm(lang==="ar"?"تريد إغلاق الكاميرا وإلغاء الصفحات الملتقطة؟":"Close camera and discard captured pages?"))return;sessionPages=[];stopCamera();};
-$("capture").onclick = () => {
-  const video=$("video"), canvas=$("canvas"); if(!video.videoWidth)return;
-  canvas.width=video.videoWidth; canvas.height=video.videoHeight;
-  canvas.getContext("2d").drawImage(video,0,0);
-  canvas.toBlob(async blob=>{
-    const dataUrl=await fileToDataUrl(blob); sessionPages.push(dataUrl);
-    $("cameraPageCount").textContent=lang==="ar" ? sessionPages.length+" صفحات" : sessionPages.length+" pages";
-    toast(lang==="ar" ? "تم التقاط الصفحة، صوّر التالية أو اضغط إنهاء وحفظ" : "Page captured. Scan another or finish and save.");
-  },"image/jpeg",.94);
+$("closeCamera").onclick=()=>{if(sessionPages.length&&!confirm(lang==="ar"?"تريد إغلاق الكاميرا وإلغاء الصفحات الملتقطة؟":"Close camera and discard captured pages?"))return;sessionPages=[];stopCamera();};
+document.querySelectorAll(".modeBtn").forEach(button=>button.addEventListener("click",()=>{scanMode=button.dataset.mode;document.querySelectorAll(".modeBtn").forEach(item=>item.classList.toggle("active",item===button));$("edgeHint").textContent=scanMode==="id"?"ضع بطاقة الهوية كاملة داخل الإطار":scanMode==="book"?"وجّه الكاميرا إلى صفحة واحدة من الكتاب":"وجّه الكاميرا نحو الورقة";}));
+async function processCapturedFrame(video,quad){
+  const full=document.createElement("canvas");full.width=video.videoWidth;full.height=video.videoHeight;full.getContext("2d").drawImage(video,0,0);
+  if(!quad||!cvCameraReady)return full.toDataURL("image/jpeg",.94);
+  const cv=await loadOpenCV(),src=cv.imread(full);let srcPts,dstPts,matrix,warped;
+  try{
+    const scale=Math.min(1,640/video.videoWidth),scaledWidth=Math.round(video.videoWidth*scale),scaledHeight=Math.round(video.videoHeight*scale);
+    const points=quad.map(p=>({x:p.x*video.videoWidth/scaledWidth,y:p.y*video.videoHeight/scaledHeight}));const [tl,trp,br,bl]=points;
+    let width=Math.round(Math.max(Math.hypot(br.x-bl.x,br.y-bl.y),Math.hypot(trp.x-tl.x,trp.y-tl.y)));
+    let height=Math.round(Math.max(Math.hypot(trp.x-br.x,trp.y-br.y),Math.hypot(bl.x-tl.x,bl.y-tl.y)));
+    if(scanMode==="id"){const ratio=1.586;if(width/height>ratio)height=Math.round(width/ratio);else width=Math.round(height*ratio);}
+    width=Math.max(200,Math.min(width,3000));height=Math.max(200,Math.min(height,4000));
+    srcPts=cv.matFromArray(4,1,cv.CV_32FC2,[tl.x,tl.y,trp.x,trp.y,br.x,br.y,bl.x,bl.y]);dstPts=cv.matFromArray(4,1,cv.CV_32FC2,[0,0,width-1,0,width-1,height-1,0,height-1]);
+    matrix=cv.getPerspectiveTransform(srcPts,dstPts);warped=new cv.Mat();cv.warpPerspective(src,warped,matrix,new cv.Size(width,height),cv.INTER_CUBIC,cv.BORDER_REPLICATE);
+    const out=document.createElement("canvas");cv.imshow(out,warped);return out.toDataURL("image/jpeg",.95);
+  }finally{[src,srcPts,dstPts,matrix,warped].forEach(m=>{if(m)m.delete();});}
+}
+$("capture").onclick=async()=>{
+  const video=$("video");if(!video.videoWidth)return;const button=$("capture");button.disabled=true;
+  try{
+    const quad=detectedPageQuad?detectedPageQuad.map(p=>({...p})):null;const dataUrl=await processCapturedFrame(video,quad);sessionPages.push(dataUrl);
+    $("cameraPageCount").textContent=lang==="ar"?sessionPages.length+" صفحات":sessionPages.length+" pages";
+    toast(quad?"تم تصحيح حدود الورقة وإضافة الصفحة":"تم التقاط الصورة — لم تُكتشف الحواف، ستحتاج إلى قصّها يدوياً");
+  }catch(error){console.error(error);toast("تعذّرت معالجة الصورة، حاول مرة ثانية");}finally{button.disabled=false;}
 };
 if ("serviceWorker" in navigator && location.protocol !== "file:") addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 renderLang();
