@@ -34,8 +34,8 @@ function renderLang() {
 function renderDocs() {
   $("count").textContent = docs.length;
   $("empty").classList.toggle("hidden", docs.length > 0);
-  const list = $("items"); list.innerHTML = "";
-  docs.forEach((doc, index) => {
+  const list = $("items"); list.innerHTML = "";\n  const query = ($("docSearch")?.value || "").trim().toLocaleLowerCase();\n  const sort = $("sortDocs")?.value || "new";\n  const visible = docs.map((doc,index)=>({doc,index})).filter(x=>!query || x.doc.name.toLocaleLowerCase().includes(query));\n  visible.sort((a,b)=>sort==="name"?a.doc.name.localeCompare(b.doc.name):sort==="old"?a.doc.createdAt-b.doc.createdAt:b.doc.createdAt-a.doc.createdAt);
+  visible.forEach(({doc,index}) => {
     const row = document.createElement("article"); row.className = "fileitem";
     const image = document.createElement("img"); image.className = "thumb"; image.src = doc.dataUrl; image.alt = doc.name;
     const info = document.createElement("div"); info.className = "fileinfo";
@@ -307,3 +307,22 @@ $("docSearch").addEventListener("input",renderDocs);
 $("sortDocs").addEventListener("change",renderDocs);
 $("searchGo").onclick=()=>{$("libraryPanel").scrollIntoView({behavior:"smooth"});renderDocs();};
 $("clearAll").onclick=()=>{if(confirm(lang==="ar"?"متأكد تريد حذف كل المستندات؟":"Delete all documents?")){docs=[];saveDocs();renderDocs();toast(lang==="ar"?"تم حذف الملفات":"Files deleted");}};
+
+function showSection(target){
+  const map={home:[],library:["libraryPanel"],tools:["toolsPanel"],settings:["settingsPanel"]};
+  ["libraryPanel","toolsPanel","settingsPanel"].forEach(id=>$(id).classList.toggle("hidden",!map[target].includes(id)));
+  document.querySelectorAll(".navItem").forEach(btn=>btn.classList.toggle("active",btn.dataset.target===target));
+  if(target==="library")renderDocs();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll(".navItem,[data-target]").forEach(btn=>btn.addEventListener("click",()=>showSection(btn.dataset.target)));
+$("homeBrand").onclick=e=>{e.preventDefault();showSection("home");};
+$("docSearch").addEventListener("input",renderDocs);
+$("sortDocs").addEventListener("change",renderDocs);
+$("searchGo").onclick=()=>showSection("library");
+$("toolsScan").onclick=()=>$("scan").click();
+$("toolsImport").onclick=()=>$("picker").click();
+$("toolsPdf").onclick=()=>createPdf();
+$("toolsOcr").onclick=()=>runOcr();
+$("settingsLang").onclick=()=>$("lang").click();
+$("clearAll").onclick=()=>{if(confirm(lang==="ar"?"متأكد تريد حذف كل المستندات نهائياً؟":"Delete all documents permanently?")){docs=[];saveDocs();renderDocs();toast(lang==="ar"?"تم حذف الملفات":"Files deleted");}};
