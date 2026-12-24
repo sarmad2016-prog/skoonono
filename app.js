@@ -224,7 +224,8 @@ function saveEditor() {
   if(start&&end&&(w<20||h<20))return toast(tr("noSelection"));
   const out=document.createElement("canvas");out.width=w;out.height=h;
   out.getContext("2d").drawImage(image,x,y,w,h,0,0,w,h);
-  docs[index].dataUrl=out.toDataURL("image/jpeg",.94);\n  if (docs[index].pages?.length) docs[index].pages[0]=docs[index].dataUrl;
+  docs[index].dataUrl=out.toDataURL("image/jpeg",.94);
+  if (docs[index].pages?.length) docs[index].pages[0]=docs[index].dataUrl;
   if(saveDocs()){renderDocs();closeEditor();toast(tr("edited"));}
 }
 function closeEditor(){ $("editorPanel")?.classList.add("hidden"); editorState=null; }
