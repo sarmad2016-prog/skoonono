@@ -295,3 +295,15 @@ $("closeCamera").onclick = stopCamera;
 $("capture").onclick = () => { const video = $("video"), canvas = $("canvas"); if (!video.videoWidth) return; canvas.width = video.videoWidth; canvas.height = video.videoHeight; canvas.getContext("2d").drawImage(video, 0, 0); canvas.toBlob(async blob => { const dataUrl = await fileToDataUrl(blob); const name = `Skoonono-${new Date().toISOString().slice(0, 10)}.jpg`; docs.unshift({ name, dataUrl, createdAt: Date.now() }); saveDocs(); renderDocs(); toast(tr("saved")); stopCamera(); }, "image/jpeg", .92); };
 if ("serviceWorker" in navigator && location.protocol !== "file:") addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 renderLang();
+document.querySelectorAll(".navItem").forEach(button=>button.addEventListener("click",()=>{
+  document.querySelectorAll(".navItem").forEach(item=>item.classList.toggle("active",item===button));
+  const target=button.dataset.target;
+  if(target==="top"){window.scrollTo({top:0,behavior:"smooth"});$("settingsPanel").classList.add("hidden");}
+  else if(target==="libraryPanel"){$("settingsPanel").classList.add("hidden");$("libraryPanel").scrollIntoView({behavior:"smooth"});}
+  else if(target==="tools"){ $("settingsPanel").classList.add("hidden");document.querySelector(".tools").scrollIntoView({behavior:"smooth"});}
+  else {$("settingsPanel").classList.remove("hidden");$("settingsPanel").scrollIntoView({behavior:"smooth"});}
+}));
+$("docSearch").addEventListener("input",renderDocs);
+$("sortDocs").addEventListener("change",renderDocs);
+$("searchGo").onclick=()=>{$("libraryPanel").scrollIntoView({behavior:"smooth"});renderDocs();};
+$("clearAll").onclick=()=>{if(confirm(lang==="ar"?"متأكد تريد حذف كل المستندات؟":"Delete all documents?")){docs=[];saveDocs();renderDocs();toast(lang==="ar"?"تم حذف الملفات":"Files deleted");}};
