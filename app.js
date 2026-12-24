@@ -1,9 +1,9 @@
 const dict = {
   ar: {
-    eyebrow: "ماسح مستنداتك الذكي", headline: "كل أوراقك…<br>بترتيب أسهل.", intro: "حوّل مستنداتك إلى ملفات رقمية واضحة، مباشرة من جهازك.", startScan: "ابدأ المسح", tools: "أدواتك", import: "استيراد صور", importSub: "من جهازك", pdf: "ملف PDF", pdfSub: "طباعة أو حفظ PDF", ocrSub: "استخراج النص", myFiles: "ملفاتي", filesSub: "مستنداتك المحفوظة", recent: "الأخيرة", empty: "ما عندك مستندات بعد", emptySub: "ابدأ بمسح ورقة أو استيراد صورة.", capture: "التقاط", close: "إغلاق", saved: "تمت إضافة الملف", cameraError: "تعذّر تشغيل الكاميرا. تأكد من السماح بالوصول واستخدام HTTPS.", noFiles: "أضف صورة أولاً لإنشاء PDF.", ocrPick: "اختر صورة لاستخراج النص.", ocrLoading: "جارٍ استخراج النص…", ocrDone: "تم استخراج النص. حدده وانسخه.", ocrError: "تعذّر استخراج النص حالياً. جرّب صورة أوضح.", deleted: "تم حذف الملف", delete: "حذف", download: "تنزيل", print: "طباعة / حفظ PDF", closePreview: "إغلاق", storageError: "مساحة التخزين ممتلئة. احذف بعض الملفات وحاول مجدداً.", confirmDelete: "حذف هذا الملف؟"
+    eyebrow: "ماسح مستنداتك الذكي", headline: "كل أوراقك…<br>بترتيب أسهل.", intro: "حوّل مستنداتك إلى ملفات رقمية واضحة، مباشرة من جهازك.", startScan: "ابدأ المسح", tools: "أدواتك", import: "استيراد صور", importSub: "من جهازك", pdf: "ملف PDF", pdfSub: "طباعة أو حفظ PDF", ocrSub: "استخراج النص", myFiles: "ملفاتي", filesSub: "مستنداتك المحفوظة", recent: "الأخيرة", empty: "ما عندك مستندات بعد", emptySub: "ابدأ بمسح ورقة أو استيراد صورة.", capture: "التقاط", close: "إغلاق", saved: "تمت إضافة الملف", cameraError: "تعذّر تشغيل الكاميرا. تأكد من السماح بالوصول واستخدام HTTPS.", noFiles: "أضف صورة أولاً لإنشاء PDF.", ocrPick: "اختر صورة لاستخراج النص.", ocrLoading: "جارٍ استخراج النص…", ocrDone: "تم استخراج النص. حدده وانسخه.", ocrError: "تعذّر استخراج النص حالياً. جرّب صورة أوضح.", deleted: "تم حذف الملف", delete: "حذف", download: "تنزيل", print: "طباعة / حفظ PDF", closePreview: "إغلاق", storageError: "مساحة التخزين ممتلئة. احذف بعض الملفات وحاول مجدداً.", confirmDelete: "حذف هذا الملف؟", edit: "تحرير", rotate: "تدوير", cropHint: "اسحب بإصبعك أو الماوس لتحديد الجزء المطلوب قصّه.", saveEdit: "حفظ التعديل", cancelEdit: "إلغاء", noSelection: "حدد منطقة للقص أولاً.", edited: "تم حفظ التعديل"
   },
   en: {
-    eyebrow: "Your smart document scanner", headline: "All your papers.<br>Simply organized.", intro: "Turn paper documents into clear digital files, right from your device.", startScan: "Start scanning", tools: "Your tools", import: "Import images", importSub: "From your device", pdf: "PDF file", pdfSub: "Print or save as PDF", ocrSub: "Extract text", myFiles: "My files", filesSub: "Your saved documents", recent: "Recent", empty: "No documents yet", emptySub: "Scan a page or import an image to get started.", capture: "Capture", close: "Close", saved: "File added", cameraError: "Could not access camera. Allow permission and use HTTPS.", noFiles: "Add an image first to create a PDF.", ocrPick: "Choose an image to extract text from.", ocrLoading: "Extracting text…", ocrDone: "Text extracted. Select and copy it.", ocrError: "OCR failed. Try a clearer image.", deleted: "File deleted", delete: "Delete", download: "Download", print: "Print / Save PDF", closePreview: "Close", storageError: "Storage is full. Delete some files and try again.", confirmDelete: "Delete this file?"
+    eyebrow: "Your smart document scanner", headline: "All your papers.<br>Simply organized.", intro: "Turn paper documents into clear digital files, right from your device.", startScan: "Start scanning", tools: "Your tools", import: "Import images", importSub: "From your device", pdf: "PDF file", pdfSub: "Print or save as PDF", ocrSub: "Extract text", myFiles: "My files", filesSub: "Your saved documents", recent: "Recent", empty: "No documents yet", emptySub: "Scan a page or import an image to get started.", capture: "Capture", close: "Close", saved: "File added", cameraError: "Could not access camera. Allow permission and use HTTPS.", noFiles: "Add an image first to create a PDF.", ocrPick: "Choose an image to extract text from.", ocrLoading: "Extracting text…", ocrDone: "Text extracted. Select and copy it.", ocrError: "OCR failed. Try a clearer image.", deleted: "File deleted", delete: "Delete", download: "Download", print: "Print / Save PDF", closePreview: "Close", storageError: "Storage is full. Delete some files and try again.", confirmDelete: "Delete this file?", edit: "Edit", rotate: "Rotate", cropHint: "Drag on the image to select the area to crop.", saveEdit: "Save changes", cancelEdit: "Cancel", noSelection: "Select an area to crop first.", edited: "Changes saved"
   }
 };
 
@@ -44,12 +44,101 @@ function renderDocs() {
     info.append(name, date);
     const actions = document.createElement("div"); actions.className = "fileactions";
     const download = document.createElement("a"); download.className = "download"; download.textContent = tr("download"); download.href = doc.dataUrl; download.download = doc.name;
-    const remove = document.createElement("button"); remove.className = "remove"; remove.textContent = tr("delete");
+    const edit = document.createElement("button"); edit.className = "download"; edit.textContent = tr("edit"); edit.onclick = () => openEditor(index);\n    const remove = document.createElement("button"); remove.className = "remove"; remove.textContent = tr("delete");
     remove.onclick = () => { if (!confirm(tr("confirmDelete"))) return; docs.splice(index, 1); saveDocs(); renderDocs(); toast(tr("deleted")); };
-    actions.append(download, remove); row.append(image, info, actions); list.append(row);
+    actions.append(download, edit, remove); row.append(image, info, actions); list.append(row);
   });
 }
-function fileToDataUrl(file) { return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(file); }); }
+
+let editorState = null;
+function ensureEditor() {
+  if ($("editorPanel")) return;
+  const style = document.createElement("style");
+  style.textContent = `
+    #editorPanel{position:fixed;inset:0;z-index:20;background:#101916eF;display:flex;align-items:center;justify-content:center;padding:16px}
+    #editorPanel.hidden{display:none}
+    .editorCard{width:min(900px,100%);max-height:94vh;overflow:auto;background:#f5f6f2;border-radius:20px;padding:16px;color:#172c26}
+    .editorTop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+    .editorTop b{font-size:16px}
+    .editorHint{font-size:12px;color:#68766e;margin:0 0 12px}
+    #editCanvas{display:block;max-width:100%;max-height:62vh;width:auto;height:auto;margin:auto;background:#dfe5df;border-radius:10px;touch-action:none;cursor:crosshair}
+    .editorActions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:14px}
+    .editorActions button{border:0;border-radius:11px;padding:10px 15px;font:700 13px Cairo,system-ui;cursor:pointer}
+    .editorSave{background:#d5b66b;color:#203a30}.editorCancel,.editorRotate{background:#e5ece7;color:#214638}
+  `;
+  document.head.append(style);
+  const panel = document.createElement("section");
+  panel.id = "editorPanel"; panel.className = "hidden";
+  panel.innerHTML = '<div class="editorCard"><div class="editorTop"><b>تحرير المستند</b><button id="editorClose" class="secondary" type="button">×</button></div><p id="editorHint" class="editorHint"></p><canvas id="editCanvas"></canvas><div class="editorActions"><button id="rotateEdit" class="editorRotate" type="button"></button><button id="cancelEdit" class="editorCancel" type="button"></button><button id="saveEdit" class="editorSave" type="button"></button></div></div>';
+  document.body.append(panel);
+  $("editorClose").onclick = closeEditor;
+  $("cancelEdit").onclick = closeEditor;
+  $("rotateEdit").onclick = rotateEditor;
+  $("saveEdit").onclick = saveEditor;
+  const canvas = $("editCanvas");
+  canvas.addEventListener("pointerdown", event => {
+    if (!editorState) return;
+    const p = canvasPoint(event, canvas);
+    editorState.start = p; editorState.end = p; canvas.setPointerCapture(event.pointerId); paintEditor();
+  });
+  canvas.addEventListener("pointermove", event => {
+    if (!editorState?.start || !canvas.hasPointerCapture(event.pointerId)) return;
+    editorState.end = canvasPoint(event, canvas); paintEditor();
+  });
+  canvas.addEventListener("pointerup", event => {
+    if (!editorState?.start) return;
+    editorState.end = canvasPoint(event, canvas); canvas.releasePointerCapture(event.pointerId); paintEditor();
+  });
+}
+function canvasPoint(event, canvas) {
+  const r = canvas.getBoundingClientRect();
+  return {x:(event.clientX-r.left)*canvas.width/r.width,y:(event.clientY-r.top)*canvas.height/r.height};
+}
+function paintEditor() {
+  const canvas = $("editCanvas"), ctx = canvas.getContext("2d");
+  ctx.clearRect(0,0,canvas.width,canvas.height); ctx.drawImage(editorState.image,0,0);
+  if (editorState.start && editorState.end) {
+    const x=Math.min(editorState.start.x,editorState.end.x), y=Math.min(editorState.start.y,editorState.end.y);
+    const w=Math.abs(editorState.end.x-editorState.start.x), h=Math.abs(editorState.end.y-editorState.start.y);
+    ctx.save(); ctx.fillStyle="#0006"; ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.clearRect(x,y,w,h); ctx.drawImage(editorState.image,0,0);
+    ctx.strokeStyle="#d5b66b"; ctx.lineWidth=Math.max(3,canvas.width/500); ctx.setLineDash([10,6]); ctx.strokeRect(x,y,w,h); ctx.restore();
+  }
+}
+async function openEditor(index) {
+  ensureEditor();
+  const doc=docs[index], img=new Image();
+  img.onload=()=>{
+    editorState={index,image:img,start:null,end:null};
+    const canvas=$("editCanvas"); canvas.width=img.naturalWidth; canvas.height=img.naturalHeight;
+    $("editorHint").textContent=tr("cropHint"); $("rotateEdit").textContent=tr("rotate");
+    $("cancelEdit").textContent=tr("cancelEdit"); $("saveEdit").textContent=tr("saveEdit");
+    $("editorPanel").classList.remove("hidden"); paintEditor();
+  };
+  img.onerror=()=>toast(tr("ocrError")); img.src=doc.dataUrl;
+}
+function rotateEditor() {
+  if(!editorState)return;
+  const old=editorState.image, c=document.createElement("canvas"), ctx=c.getContext("2d");
+  c.width=old.naturalHeight; c.height=old.naturalWidth; ctx.translate(c.width/2,c.height/2); ctx.rotate(Math.PI/2);
+  ctx.drawImage(old,-old.naturalWidth/2,-old.naturalHeight/2);
+  const img=new Image(); img.onload=()=>{editorState.image=img;editorState.start=null;editorState.end=null;const cv=$("editCanvas");cv.width=img.naturalWidth;cv.height=img.naturalHeight;paintEditor();}; img.src=c.toDataURL("image/jpeg",.94);
+}
+function saveEditor() {
+  if(!editorState)return;
+  const {index,image,start,end}=editorState;
+  const x=start&&end?Math.max(0,Math.floor(Math.min(start.x,end.x))):0;
+  const y=start&&end?Math.max(0,Math.floor(Math.min(start.y,end.y))):0;
+  const w=start&&end?Math.min(image.naturalWidth-x,Math.floor(Math.abs(end.x-start.x))):image.naturalWidth;
+  const h=start&&end?Math.min(image.naturalHeight-y,Math.floor(Math.abs(end.y-start.y))):image.naturalHeight;
+  if(start&&end&&(w<20||h<20))return toast(tr("noSelection"));
+  const out=document.createElement("canvas");out.width=w;out.height=h;
+  out.getContext("2d").drawImage(image,x,y,w,h,0,0,w,h);
+  docs[index].dataUrl=out.toDataURL("image/jpeg",.94);
+  if(saveDocs()){renderDocs();closeEditor();toast(tr("edited"));}
+}
+function closeEditor(){ $("editorPanel")?.classList.add("hidden"); editorState=null; }
+\nfunction fileToDataUrl(file) { return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(file); }); }
 async function addFiles(files) {
   for (const file of files) {
     if (!file.type.startsWith("image/")) continue;
