@@ -100,8 +100,11 @@ function paintEditor() {
   if (editorState.start && editorState.end) {
     const x=Math.min(editorState.start.x,editorState.end.x), y=Math.min(editorState.start.y,editorState.end.y);
     const w=Math.abs(editorState.end.x-editorState.start.x), h=Math.abs(editorState.end.y-editorState.start.y);
-    ctx.save(); ctx.fillStyle="#0006"; ctx.fillRect(0,0,canvas.width,canvas.height);
-    ctx.clearRect(x,y,w,h); ctx.drawImage(editorState.image,0,0);
+    ctx.save(); ctx.fillStyle="#0008";
+    ctx.fillRect(0,0,canvas.width,y);
+    ctx.fillRect(0,y+h,canvas.width,canvas.height-(y+h));
+    ctx.fillRect(0,y,x,h);
+    ctx.fillRect(x+w,y,canvas.width-(x+w),h);
     ctx.strokeStyle="#d5b66b"; ctx.lineWidth=Math.max(3,canvas.width/500); ctx.setLineDash([10,6]); ctx.strokeRect(x,y,w,h); ctx.restore();
   }
 }
