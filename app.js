@@ -45,7 +45,7 @@ function renderDocs() {
     const image = document.createElement("img"); image.className = "thumb"; image.src = doc.dataUrl; image.alt = doc.name;
     const info = document.createElement("div"); info.className = "fileinfo";
     const name = document.createElement("b"); name.textContent = doc.name;
-    const date = document.createElement("small"); date.textContent = new Date(doc.createdAt).toLocaleDateString(lang === "ar" ? "ar-IQ" : "en-US");
+    const date = document.createElement("small"); const pageCount=(doc.pages||[doc.dataUrl]).length; date.textContent = new Date(doc.createdAt).toLocaleDateString(lang === "ar" ? "ar-IQ" : "en-US") + " · " + pageCount + (lang==="ar"?" صفحات":" pages");
     info.append(name, date);
     const actions = document.createElement("div"); actions.className = "fileactions";
     const download = document.createElement("a"); download.className = "download"; download.textContent = tr("download"); download.href = doc.dataUrl; download.download = doc.name;
@@ -224,7 +224,7 @@ function saveEditor() {
   if(start&&end&&(w<20||h<20))return toast(tr("noSelection"));
   const out=document.createElement("canvas");out.width=w;out.height=h;
   out.getContext("2d").drawImage(image,x,y,w,h,0,0,w,h);
-  docs[index].dataUrl=out.toDataURL("image/jpeg",.94);
+  docs[index].dataUrl=out.toDataURL("image/jpeg",.94);\n  if (docs[index].pages?.length) docs[index].pages[0]=docs[index].dataUrl;
   if(saveDocs()){renderDocs();closeEditor();toast(tr("edited"));}
 }
 function closeEditor(){ $("editorPanel")?.classList.add("hidden"); editorState=null; }
