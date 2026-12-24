@@ -1,9 +1,9 @@
 const dict = {
   ar: {
-    eyebrow: "ماسح مستنداتك الذكي", headline: "كل أوراقك…<br>بترتيب أسهل.", intro: "حوّل مستنداتك إلى ملفات رقمية واضحة، مباشرة من جهازك.", startScan: "ابدأ المسح", tools: "أدواتك", import: "استيراد صور", importSub: "من جهازك", pdf: "ملف PDF", pdfSub: "طباعة أو حفظ PDF", ocrSub: "استخراج النص", myFiles: "ملفاتي", filesSub: "مستنداتك المحفوظة", recent: "الأخيرة", empty: "ما عندك مستندات بعد", emptySub: "ابدأ بمسح ورقة أو استيراد صورة.", capture: "التقاط", close: "إغلاق", saved: "تمت إضافة الملف", cameraError: "تعذّر تشغيل الكاميرا. تأكد من السماح بالوصول واستخدام HTTPS.", noFiles: "أضف صورة أولاً لإنشاء PDF.", ocrPick: "اختر صورة لاستخراج النص.", ocrLoading: "جارٍ استخراج النص…", ocrDone: "تم استخراج النص. حدده وانسخه.", ocrError: "تعذّر استخراج النص حالياً. جرّب صورة أوضح.", deleted: "تم حذف الملف", delete: "حذف", download: "تنزيل", print: "طباعة / حفظ PDF", closePreview: "إغلاق", storageError: "مساحة التخزين ممتلئة. احذف بعض الملفات وحاول مجدداً.", confirmDelete: "حذف هذا الملف؟", edit: "تحرير", autoEdges: "اكتشاف الحواف", detecting: "جارٍ اكتشاف حدود الورقة…", edgesFailed: "ما كدرت أحدد الورقة بوضوح. جرّب صورة أوضح أو قصّها يدوياً.", rotate: "تدوير", cropHint: "اسحب بإصبعك أو الماوس لتحديد الجزء المطلوب قصّه.", saveEdit: "حفظ التعديل", cancelEdit: "إلغاء", noSelection: "حدد منطقة للقص أولاً.", edited: "تم حفظ التعديل"
+    eyebrow: "ماسح مستنداتك الذكي", headline: "كل أوراقك…<br>بترتيب أسهل.", intro: "حوّل مستنداتك إلى ملفات رقمية واضحة، مباشرة من جهازك.", startScan: "ابدأ المسح", tools: "أدواتك", import: "استيراد صور", importSub: "من جهازك", pdf: "ملف PDF", pdfSub: "طباعة أو حفظ PDF", ocrSub: "استخراج النص", myFiles: "ملفاتي", filesSub: "مستنداتك المحفوظة", recent: "الأخيرة", empty: "ما عندك مستندات بعد", emptySub: "ابدأ بمسح ورقة أو استيراد صورة.", capture: "التقاط", close: "إغلاق", saved: "تمت إضافة الملف", cameraError: "تعذّر تشغيل الكاميرا. تأكد من السماح بالوصول واستخدام HTTPS.", noFiles: "أضف صورة أولاً لإنشاء PDF.", ocrPick: "اختر صورة لاستخراج النص.", ocrLoading: "جارٍ استخراج النص…", ocrDone: "تم استخراج النص. حدده وانسخه.", ocrError: "تعذّر استخراج النص حالياً. جرّب صورة أوضح.", deleted: "تم حذف الملف", delete: "حذف", download: "تنزيل", print: "طباعة / حفظ PDF", closePreview: "إغلاق", storageError: "مساحة التخزين ممتلئة. احذف بعض الملفات وحاول مجدداً.", confirmDelete: "حذف هذا الملف؟", edit: "تحرير", autoEdges: "اكتشاف الحواف", detecting: "جارٍ اكتشاف حدود الورقة…", edgesFailed: "ما كدرت أحدد الورقة بوضوح. جرّب صورة أوضح أو قصّها يدوياً.", edgeReady: "انضبطت حدود الورقة. اضغط حفظ التعديل للاحتفاظ بالنتيجة.", rotate: "تدوير", cropHint: "اسحب بإصبعك أو الماوس لتحديد الجزء المطلوب قصّه.", saveEdit: "حفظ التعديل", cancelEdit: "إلغاء", noSelection: "حدد منطقة للقص أولاً.", edited: "تم حفظ التعديل"
   },
   en: {
-    eyebrow: "Your smart document scanner", headline: "All your papers.<br>Simply organized.", intro: "Turn paper documents into clear digital files, right from your device.", startScan: "Start scanning", tools: "Your tools", import: "Import images", importSub: "From your device", pdf: "PDF file", pdfSub: "Print or save as PDF", ocrSub: "Extract text", myFiles: "My files", filesSub: "Your saved documents", recent: "Recent", empty: "No documents yet", emptySub: "Scan a page or import an image to get started.", capture: "Capture", close: "Close", saved: "File added", cameraError: "Could not access camera. Allow permission and use HTTPS.", noFiles: "Add an image first to create a PDF.", ocrPick: "Choose an image to extract text from.", ocrLoading: "Extracting text…", ocrDone: "Text extracted. Select and copy it.", ocrError: "OCR failed. Try a clearer image.", deleted: "File deleted", delete: "Delete", download: "Download", print: "Print / Save PDF", closePreview: "Close", storageError: "Storage is full. Delete some files and try again.", confirmDelete: "Delete this file?", edit: "Edit", autoEdges: "Auto-detect edges", detecting: "Detecting page edges…", edgesFailed: "Could not detect the page clearly. Try a clearer image or crop manually.", rotate: "Rotate", cropHint: "Drag on the image to select the area to crop.", saveEdit: "Save changes", cancelEdit: "Cancel", noSelection: "Select an area to crop first.", edited: "Changes saved"
+    eyebrow: "Your smart document scanner", headline: "All your papers.<br>Simply organized.", intro: "Turn paper documents into clear digital files, right from your device.", startScan: "Start scanning", tools: "Your tools", import: "Import images", importSub: "From your device", pdf: "PDF file", pdfSub: "Print or save as PDF", ocrSub: "Extract text", myFiles: "My files", filesSub: "Your saved documents", recent: "Recent", empty: "No documents yet", emptySub: "Scan a page or import an image to get started.", capture: "Capture", close: "Close", saved: "File added", cameraError: "Could not access camera. Allow permission and use HTTPS.", noFiles: "Add an image first to create a PDF.", ocrPick: "Choose an image to extract text from.", ocrLoading: "Extracting text…", ocrDone: "Text extracted. Select and copy it.", ocrError: "OCR failed. Try a clearer image.", deleted: "File deleted", delete: "Delete", download: "Download", print: "Print / Save PDF", closePreview: "Close", storageError: "Storage is full. Delete some files and try again.", confirmDelete: "Delete this file?", edit: "Edit", autoEdges: "Auto-detect edges", detecting: "Detecting page edges…", edgesFailed: "Could not detect the page clearly. Try a clearer image or crop manually.", edgeReady: "Page corrected. Save changes to keep the result.", rotate: "Rotate", cropHint: "Drag on the image to select the area to crop.", saveEdit: "Save changes", cancelEdit: "Cancel", noSelection: "Select an area to crop first.", edited: "Changes saved"
   }
 };
 
@@ -146,7 +146,7 @@ async function autoDetectEdges() {
   const button = $("autoEdges");
   button.disabled = true;
   toast(tr("detecting"));
-  let src, gray, blurred, edges, contours, hierarchy, approx, transform, warped;
+  let src, gray, blurred, edges, contours, hierarchy, approx, transform, warped, srcPts, dstPts;
   try {
     const cv = await loadOpenCV();
     const image = editorState.image;
@@ -180,8 +180,8 @@ async function autoDetectEdges() {
     const width = Math.round(Math.max(Math.hypot(br.x-bl.x,br.y-bl.y),Math.hypot(trp.x-tl.x,trp.y-tl.y)));
     const height = Math.round(Math.max(Math.hypot(trp.x-br.x,trp.y-br.y),Math.hypot(bl.x-tl.x,bl.y-tl.y)));
     if (width < 100 || height < 100) throw new Error("small page");
-    const srcPts = cv.matFromArray(4,1,cv.CV_32FC2,[tl.x,tl.y,trp.x,trp.y,br.x,br.y,bl.x,bl.y]);
-    const dstPts = cv.matFromArray(4,1,cv.CV_32FC2,[0,0,width-1,0,width-1,height-1,0,height-1]);
+    srcPts = cv.matFromArray(4,1,cv.CV_32FC2,[tl.x,tl.y,trp.x,trp.y,br.x,br.y,bl.x,bl.y]);
+    dstPts = cv.matFromArray(4,1,cv.CV_32FC2,[0,0,width-1,0,width-1,height-1,0,height-1]);
     transform = cv.getPerspectiveTransform(srcPts,dstPts);
     warped = new cv.Mat();
     cv.warpPerspective(src,warped,transform,new cv.Size(width,height),cv.INTER_CUBIC,cv.BORDER_REPLICATE);
@@ -191,13 +191,13 @@ async function autoDetectEdges() {
       if (!editorState) return;
       editorState.image=updated; editorState.start=null; editorState.end=null;
       const canvas=$("editCanvas"); canvas.width=updated.naturalWidth; canvas.height=updated.naturalHeight; paintEditor();
-      toast(tr("edited"));
+      toast(tr("edgeReady"));
     };
     updated.src=result.toDataURL("image/jpeg",.95);
   } catch (error) {
     toast(tr("edgesFailed"));
   } finally {
-    [src,gray,blurred,edges,contours,hierarchy,transform,warped].forEach(m=>{if(m)m.delete();});
+    [src,gray,blurred,edges,contours,hierarchy,srcPts,dstPts,transform,warped].forEach(m=>{if(m)m.delete();});
     button.disabled = false;
   }
 }
